@@ -19,6 +19,7 @@ afterEach(() => {
 
 function mount(attrs: Record<string, string>): DogePayElement {
   const e = document.createElement('doge-pay') as DogePayElement;
+  e.setAttribute('options', 'full');
   for (const [k, v] of Object.entries({ address: ADDR, mode: 'button', ...attrs })) e.setAttribute(k, v);
   document.body.append(e);
   return e;
@@ -171,6 +172,7 @@ describe('<doge-pay mode="button"> payment flow', () => {
   it('starts detection on first open, and the confirmed state shows a green check and a Done button', async () => {
     const state = { txs: [] as Transaction[] };
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     const factory = vi.fn(() => backendWith(state));
     e.backendFactory = factory;
     for (const [k, v] of Object.entries({ address: ADDR, mode: 'button', amount: '20', api: 'http://x.invalid', poll: '1', confirmations: '1' })) e.setAttribute(k, v);

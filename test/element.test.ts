@@ -12,6 +12,7 @@ afterEach(() => (document.body.innerHTML = ''));
 
 function mount(attrs: Record<string, string>): DogePayElement {
   const e = document.createElement('doge-pay') as DogePayElement;
+  e.setAttribute('options', 'full');
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
   document.body.append(e);
   return e;
@@ -69,6 +70,7 @@ describe('<doge-pay>', () => {
   });
   it('does not poll without api', () => {
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     const factory = vi.fn();
     e.backendFactory = factory;
     e.setAttribute('address', ADDR);
@@ -130,6 +132,7 @@ function mockBackend(initial: Transaction[] = [], tip = 100) {
 
 function mountWith(backend: ChainBackend, attrs: Record<string, string> = {}): DogePayElement {
   const e = document.createElement('doge-pay') as DogePayElement;
+  e.setAttribute('options', 'full');
   e.backendFactory = () => backend;
   const all = { address: ADDR, amount: '20', api: 'http://x.invalid', poll: '10', ...attrs };
   for (const [k, v] of Object.entries(all)) e.setAttribute(k, v);
@@ -162,6 +165,7 @@ describe('<doge-pay> payment detection (fake timers)', () => {
 
   it('does not poll without api', async () => {
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     const factory = vi.fn();
     e.backendFactory = factory;
     e.setAttribute('address', ADDR);
@@ -261,6 +265,7 @@ describe('<doge-pay> payment detection (fake timers)', () => {
   it('without amount, any positive payment satisfies and requiredKoinu is "1"', async () => {
     const { backend } = mockBackend([tx({ id: 1, koinu: 3n, height: 100, time: T0 + 5 })]);
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     e.backendFactory = () => backend;
     e.setAttribute('address', ADDR);
     e.setAttribute('api', 'http://x.invalid');
@@ -392,6 +397,7 @@ describe('<doge-pay> payment detection (fake timers)', () => {
     await tick(11_500);
     expect(state.calls - before).toBe(1); // one poll per interval, not 21
     e.setAttribute('api', '');
+    await tick(); // jsdom queues one 'toggle' event for the <details> that options=full opens
     expect(vi.getTimerCount()).toBe(0);
     await tick(60_000);
     expect(state.calls - before).toBe(1);
@@ -423,6 +429,7 @@ describe('<doge-pay> payment detection (fake timers)', () => {
       return new Response(JSON.stringify(body));
     }));
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     for (const [k, v] of Object.entries({ address: ADDR, amount: '20', api: 'https://esplora.invalid/api/' })) e.setAttribute(k, v);
     document.body.append(e);
     const seen = record('doge-pay:confirmed');
@@ -441,6 +448,7 @@ describe('<doge-pay> payment detection (fake timers)', () => {
       url.endsWith('/block-height/0') ? new Response(GENESIS_HASHES.mainnet) : url.endsWith('/height') ? new Response('1') : new Response('[]'));
     vi.stubGlobal('fetch', f);
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     e.setAttribute('address', ADDR);
     e.setAttribute('api', 'https://mine.invalid');
     document.body.append(e);
@@ -451,6 +459,7 @@ describe('<doge-pay> payment detection (fake timers)', () => {
 
   it('shows a message instead of throwing when the api URL is invalid', () => {
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     e.setAttribute('address', ADDR);
     e.setAttribute('api', 'ftp://nope');
     document.body.append(e);
@@ -542,6 +551,7 @@ describe('<doge-pay> layout', () => {
   });
   it('adds the centre mark with qr-mark and redraws only the QR', () => {
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     const factory = vi.fn(() => mockBackend().backend);
     e.backendFactory = factory;
     for (const [k, v] of Object.entries({ address: ADDR, api: 'http://x.invalid' })) e.setAttribute(k, v);
@@ -705,6 +715,7 @@ describe('<doge-pay> states', () => {
   it('expired: a past expires shows the expired state, no QR, no wallet link, no detection', async () => {
     const { backend, state: chain } = mockBackend();
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     e.backendFactory = () => backend;
     for (const [k, v] of Object.entries({ address: ADDR, amount: '20', api: 'http://x.invalid', expires: String(T0 - 60) })) e.setAttribute(k, v);
     const seen = record('doge-pay:expired');
@@ -903,6 +914,7 @@ describe('<doge-pay> network safety', () => {
       return new Response(GENESIS_HASHES.testnet);
     }));
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     for (const [k, v] of Object.entries({ address: ADDR, api: 'https://esplora.invalid/api' })) e.setAttribute(k, v);
     document.body.append(e);
     await tick(30_000);

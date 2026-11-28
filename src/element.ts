@@ -55,7 +55,7 @@ h2{margin:0;font-size:.875rem;font-weight:600;display:flex;align-items:center;ga
 .grp{display:inline-block}.grp+.grp{margin-inline-start:.08em}
 .frac{font-weight:600;color:var(--_muted)}
 .unit{font-size:.875rem;font-weight:600;color:var(--_muted);letter-spacing:.08em;margin-inline-start:.25em}
-.label{margin:0;font-weight:600;font-size:.9375rem}
+.label{margin:0;font-weight:600;font-size:1.0625rem}
 .message{margin:0;color:var(--_muted);font-size:.875rem}
 .meta{margin:0;color:var(--_muted);font-size:.8125rem}
 .stage{position:relative;width:11.5rem;aspect-ratio:1;margin:0 auto;flex:none;max-width:100%}
@@ -71,7 +71,7 @@ h2{margin:0;font-size:.875rem;font-weight:600;display:flex;align-items:center;ga
 .ssub{margin:0;font-size:.875rem;color:var(--_muted)}
 [data-state=confirmed] .stage{width:auto;aspect-ratio:auto}
 [data-state=confirmed] .qr{display:none}
-[data-state=expired] .scan,[data-state=confirmed] .addrbox,[data-state=confirmed] .row.actions,[data-state=confirmed] .checked,[data-state=confirmed] .scan,[data-state=confirmed] .status,[data-state=confirmed] details,[data-state=confirmed] .recover{display:none}
+[data-state=expired] .scan,[data-state=expired] .more,[data-state=confirmed] .more,[data-state=confirmed] .addrbox,[data-state=confirmed] .row.actions,[data-state=confirmed] .checked,[data-state=confirmed] .scan,[data-state=confirmed] .status,[data-state=confirmed] details,[data-state=confirmed] .recover{display:none}
 [data-state=confirmed] .statusbox{min-height:0}
 .gone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;border:1px solid var(--_line);
 border-radius:12px;color:var(--_muted);font-weight:600;font-size:.9375rem;background:var(--_soft)}
@@ -103,8 +103,9 @@ text-align:start;user-select:all;word-break:break-all;letter-spacing:.01em}
 .row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
 .row.actions{flex-direction:column;align-items:stretch}
 .row.actions>*{flex:none;width:100%}
-button.primary{min-height:3.25rem;font-size:1rem;background:var(--_accent);color:var(--_on);border-color:var(--_accent)}
+button.primary,a.btn.primary{min-height:3.25rem;font-size:1rem;background:var(--_accent);color:var(--_on);border-color:var(--_accent)}
 button.primary[aria-busy=true]{opacity:.7;cursor:progress}
+a.btn.primary{background:var(--_accent);color:var(--_on);border-color:var(--_accent)}
 button.primary:disabled{opacity:.7;cursor:progress}
 .scan{margin:0;font-size:.8125rem;color:var(--_muted)}
 .wallet-err{margin:0;font-size:.8125rem;color:var(--_bad);text-align:center}
@@ -115,6 +116,13 @@ button .wcoin{width:1.25em;height:1.25em;flex:none;border-radius:50%}
 .wallet-wait{margin:0;display:flex;flex-wrap:wrap;gap:.25rem .75rem;justify-content:center;align-items:center;font-size:.8125rem;color:var(--_muted)}
 .wallet-wait button.link{font:inherit;font-size:.8125rem;font-weight:600;min-height:2rem;padding:.25rem .5rem;background:transparent;color:var(--_ink);border:0;text-decoration:underline;text-underline-offset:2px}
 .recover{display:flex;flex-direction:column;gap:.5rem}
+.more{display:flex;flex-direction:column;gap:.75rem;align-items:center}
+button.moretoggle{flex:none;font:inherit;font-size:.8125rem;font-weight:600;min-height:2.75rem;padding:.25rem .75rem;background:transparent;color:var(--_muted);border:0;text-decoration:underline;text-underline-offset:3px}
+button.moretoggle:hover{color:var(--_ink);opacity:1}
+.morebody{display:flex;flex-direction:column;gap:.75rem;align-self:stretch}
+.morebody .row.btns{flex-direction:column;align-items:stretch}
+.morebody .row.btns>*{flex:none;width:100%}
+.morebody details{align-self:center;width:100%}
 .amountrow{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap}
 .pill{white-space:nowrap;font:inherit;font-size:.75rem;font-weight:600;min-height:2rem;min-width:0;flex:none;padding:.25rem .625rem;border-radius:99px;background:transparent;color:var(--_muted);border:1px solid var(--_line2);gap:.3rem}
 .pill:hover{opacity:1;background:var(--_soft);color:var(--_ink)}
@@ -157,7 +165,7 @@ button:focus-visible,a.btn:focus-visible{outline:2px solid var(--_ink);outline-o
 :host([size=compact]) .qr{padding:.375rem;border-radius:10px}
 :host([size=compact]) .scan,:host([size=compact]) .steps{font-size:.6875rem}
 :host([size=compact]) .addrbox{padding:.25rem .25rem .25rem .625rem}
-:host([size=compact]) button.primary{min-height:2.75rem}
+:host([size=compact]) button.primary,:host([size=compact]) a.btn.primary{min-height:2.75rem}
 :host([size=compact]) button,:host([size=compact]) a.btn{font-size:.875rem;padding:.35rem .75rem}
 :host([size=compact]) .message,:host([size=compact]) .status{font-size:.8125rem}
 :host([size=compact]) .success svg{width:3.75rem;height:3.75rem}
@@ -301,6 +309,12 @@ interface View {
   notice: HTMLElement;
   meta: HTMLElement;
   actions: HTMLElement;
+  moreBtns: HTMLElement;
+  scan: HTMLElement;
+  more: HTMLElement;
+  moreToggle: HTMLButtonElement;
+  moreBody: HTMLElement;
+  statusbox: HTMLElement;
   addrbox: HTMLElement;
   status: HTMLElement;
   checked: HTMLElement;
@@ -315,7 +329,7 @@ function createDogePayElement(): DogePayElementConstructor {
 return class DogePayElement extends HTMLElement {
   static readonly observedAttributes = [
     'address', 'amount', 'label', 'message', 'network', 'api', 'confirmations', 'poll', 'since', 'expires', 'qr-mark',
-    'mode', 'button-style', 'button-size', 'button-label', 'button-block', 'wallet-url',
+    'mode', 'options', 'button-style', 'button-size', 'button-label', 'button-block', 'wallet-url',
   ];
 
   /** Replace to use a custom data source instead of the `api` attribute. */
@@ -349,6 +363,8 @@ return class DogePayElement extends HTMLElement {
   private dialog: HTMLDialogElement | undefined;
   private startWatch: (() => void) | undefined;
   private locked = false;
+  /** `options="full"`: the 0.7 layout, everything expanded. */
+  private full = false;
 
   constructor() {
     super();
@@ -428,6 +444,7 @@ return class DogePayElement extends HTMLElement {
     this.walletBusy = this.walletFailed = this.walletSent = this.dogejsFailed = false;
     this.restart = undefined;
     this.uri = '';
+    this.full = this.getAttribute('options') === 'full';
     this.startWatch = undefined;
     this.trigger = undefined;
     this.dialog = undefined;
@@ -507,16 +524,38 @@ return class DogePayElement extends HTMLElement {
     if (amountText) {
       box.append(amountNode(amountText));
       copyAmount = this.pill('Copy amount');
-      const row = el('div', 'amountrow');
-      row.append(copyAmount);
-      box.append(row);
     }
     if (label) box.append(el('p', 'label', label));
     if (message) box.append(el('p', 'message', message));
     const meta = el('p', 'meta');
     meta.hidden = true;
-    box.append(meta);
-    if (amountText || label || message || expiresMs !== undefined) card.append(box);
+    if (amountText || label || message) card.append(box);
+
+    const actions = el('div', 'row actions');
+    const open = el('a', 'btn secondary');
+    open.innerHTML = `${ICON.wallet}<span>${this.full ? 'Open in wallet app' : 'Open wallet app'}</span>`;
+    open.href = uri;
+    const walletErr = el('p', 'wallet-err');
+    walletErr.setAttribute('role', 'alert');
+    walletErr.hidden = true;
+    actions.append(open);
+    card.append(actions, walletErr);
+
+    const stage = el('div', 'stage');
+    const qr = el('div', 'qr');
+    const success = el('div', 'success');
+    success.innerHTML = ICON.success;
+    success.append(el('p', 'stitle', this.full ? 'Paid' : 'Payment received'));
+    const successSub = el('p', 'ssub');
+    success.append(successSub);
+    success.hidden = true;
+    const gone = el('div', 'gone');
+    gone.innerHTML = ICON.clock;
+    gone.append(el('span', '', 'Expired'));
+    gone.hidden = true;
+    stage.append(qr, success, gone);
+    const scan = el('p', 'scan', this.full ? "Or scan with your phone's Dogecoin wallet" : 'Or scan with your phone');
+    card.append(stage, scan);
 
     const steps = el('ol', 'steps');
     steps.setAttribute('aria-label', 'Progress');
@@ -533,31 +572,6 @@ return class DogePayElement extends HTMLElement {
     notice.hidden = true;
     card.append(notice);
 
-    const actions = el('div', 'row actions');
-    const open = el('a', 'btn secondary');
-    open.innerHTML = `${ICON.wallet}<span>Open in wallet app</span>`;
-    open.href = uri;
-    actions.append(open);
-    const walletErr = el('p', 'wallet-err');
-    walletErr.setAttribute('role', 'alert');
-    walletErr.hidden = true;
-    card.append(actions, walletErr);
-
-    const stage = el('div', 'stage');
-    const qr = el('div', 'qr');
-    const success = el('div', 'success');
-    success.innerHTML = ICON.success;
-    success.append(el('p', 'stitle', 'Paid'));
-    const successSub = el('p', 'ssub');
-    success.append(successSub);
-    success.hidden = true;
-    const gone = el('div', 'gone');
-    gone.innerHTML = ICON.clock;
-    gone.append(el('span', '', 'Expired'));
-    gone.hidden = true;
-    stage.append(qr, success, gone);
-    card.append(stage, el('p', 'scan', "Or scan with your phone's Dogecoin wallet"));
-
     const progress = el('div', 'progress');
     const bar = el('div', 'bar');
     bar.setAttribute('role', 'progressbar');
@@ -571,6 +585,31 @@ return class DogePayElement extends HTMLElement {
     progress.hidden = true;
     card.append(progress);
 
+    const recover = el('div', 'recover');
+    recover.hidden = true;
+    const recoverBtn = el('button', 'recoverbtn');
+    recoverBtn.type = 'button';
+    recover.append(recoverBtn);
+    card.append(recover);
+
+    // "More options": copy buttons, the other wallets and "Details". Collapsed unless options="full".
+    const more = el('div', 'more');
+    const moreToggle = el('button', 'moretoggle', 'More options');
+    moreToggle.type = 'button';
+    const moreBody = el('div', 'morebody');
+    moreBody.id = 'more';
+    moreToggle.setAttribute('aria-controls', 'more');
+    const setMore = (on: boolean): void => {
+      moreBody.hidden = !on;
+      moreToggle.setAttribute('aria-expanded', String(on));
+    };
+    setMore(this.full);
+    moreToggle.hidden = this.full;
+    moreToggle.addEventListener('click', () => setMore(moreBody.hidden));
+    more.append(moreToggle, moreBody);
+    card.append(more);
+    const moreBtns = el('div', 'row btns');
+
     // One-line address with a one-tap copy; the full address sits under "Details".
     const addrbox = el('div', 'addrbox');
     const short = el('p', 'addrshort', address.length > 16 ? `${address.slice(0, 7)}…${address.slice(-6)}` : address);
@@ -578,9 +617,14 @@ return class DogePayElement extends HTMLElement {
     const copy = this.pill('Copy address');
     copy.classList.add('copy');
     addrbox.append(short, copy);
-    card.append(addrbox);
+    const amountRow = el('div', 'amountrow');
+    if (copyAmount) amountRow.append(copyAmount);
+    moreBody.append(addrbox);
+    if (copyAmount) moreBody.append(amountRow);
+    moreBody.append(moreBtns);
 
     const details = el('details');
+    details.open = this.full;
     details.append(el('summary', '', 'Details'));
     const dl = el('dl', 'dl');
     const addr = el('p', 'addr');
@@ -596,19 +640,13 @@ return class DogePayElement extends HTMLElement {
     };
     row('Address', addr);
     row('Network', network === 'mainnet' ? 'Dogecoin mainnet' : 'Dogecoin test network');
+    if (label) row('Label', label);
     const checkedEl = el('dd', 'checked');
     const checkedDt = el('dt', '', 'Last checked');
     checkedDt.hidden = checkedEl.hidden = true;
     dl.append(checkedDt, checkedEl);
-    details.append(dl);
-    card.append(details);
-
-    const recover = el('div', 'recover');
-    recover.hidden = true;
-    const recoverBtn = el('button', 'recoverbtn');
-    recoverBtn.type = 'button';
-    recover.append(recoverBtn);
-    card.append(recover);
+    details.append(dl, meta);
+    moreBody.append(details);
 
     const live = el('span', 'sr');
     live.setAttribute('aria-live', 'polite');
@@ -625,7 +663,7 @@ return class DogePayElement extends HTMLElement {
       card.append(done);
     }
 
-    this.view = { card, badge, qr, stage, success, successSub, done, gone, progress, fill, ptext, steps, notice, meta, actions, addrbox, status, checked: checkedEl, checkedDt, walletErr, recover, recoverBtn, open };
+    this.view = { card, badge, qr, stage, success, successSub, done, gone, progress, fill, ptext, steps, notice, meta, actions, moreBtns, scan, more, moreToggle, moreBody, statusbox, addrbox, status, checked: checkedEl, checkedDt, walletErr, recover, recoverBtn, open };
     const confirmations = intAttr(this.getAttribute('confirmations'), 1, 0);
     this.model = {
       phase: 'idle',
@@ -849,18 +887,19 @@ return class DogePayElement extends HTMLElement {
     else if (m.offline) text = "Can't reach the server. Retrying...";
     else {
       switch (phase) {
-        case 'idle': text = this.walletSent ? `Payment sent from ${this.sentBy}` : m.amountSet ? 'Pay with a wallet, or scan the code' : 'Send any amount of DOGE to this address'; break;
+        case 'idle': text = this.walletSent ? `Payment sent from ${this.sentBy}` : !this.full ? '' : m.amountSet ? 'Pay with a wallet, or scan the code' : 'Send any amount of DOGE to this address'; break;
         case 'checking': text = 'Getting ready...'; break;
-        case 'waiting': text = this.walletSent ? 'Payment sent, waiting for it to arrive' : 'Waiting for your payment'; break;
+        case 'waiting': text = this.walletSent ? 'Payment sent, waiting for it to arrive' : this.full ? 'Waiting for your payment' : 'Waiting for payment\u2026'; break;
         case 'partial': text = `Paid too little: send ${money(m.required - m.received)} more`; break;
         case 'detected':
-        case 'confirming': text = `Payment seen, confirming (${Math.min(m.have, m.need)} of ${m.need})`; break;
-        case 'confirmed': text = 'Paid'; break;
+        case 'confirming': text = this.full ? `Payment seen, confirming (${Math.min(m.have, m.need)} of ${m.need})` : 'Confirming\u2026'; break;
+        case 'confirmed': text = this.full ? 'Paid' : 'Payment received'; break;
         case 'expired': text = 'This payment window expired'; break;
         case 'wrongnet': text = 'Payment detection is off: the server is on a different network'; break;
       }
     }
     if (v.status.textContent !== text) v.status.textContent = text; // same text again would be announced again
+    show(v.statusbox, text !== '');
 
     // Three steps: Pay, Confirming, Done.
     const stepNow = phase === 'confirmed' ? 3 : phase === 'detected' || phase === 'confirming' ? 2 : phase === 'expired' ? 0 : 1;
@@ -875,16 +914,21 @@ return class DogePayElement extends HTMLElement {
       nodes.push(li);
     });
     v.steps.replaceChildren(...nodes);
-    v.steps.hidden = phase === 'expired';
+    v.steps.hidden = phase === 'expired' || !(this.full || phase === 'detected' || phase === 'confirming');
 
     // QR, success and expired panels.
     const expired = phase === 'expired';
     show(v.qr, !expired);
     show(v.success, phase === 'confirmed');
-    v.successSub.textContent = m.amountSet ? `${money(m.received > 0n ? m.received : m.required)} received` : m.need > 0 ? `${m.need} confirmation${m.need === 1 ? '' : 's'}` : 'Seen on the network';
+    v.successSub.textContent = m.amountSet
+      ? `${money(m.received > 0n ? m.received : m.required)}${this.full ? ' received' : ''}`
+      : this.full ? (m.need > 0 ? `${m.need} confirmation${m.need === 1 ? '' : 's'}` : 'Seen on the network') : '';
+    show(v.successSub, v.successSub.textContent !== '');
     if (v.done) show(v.done, phase === 'confirmed');
     show(v.gone, expired);
     show(v.actions, !expired);
+    show(v.more, !expired && phase !== 'confirmed');
+    show(v.scan, !expired && phase !== 'confirmed');
     if (expired && v.qr.firstChild) v.qr.replaceChildren();
     // After a part payment the link and the QR ask for what is still missing.
     const rest = phase === 'partial' ? m.required - m.received : m.required;
@@ -906,7 +950,7 @@ return class DogePayElement extends HTMLElement {
 
     // Progress bar.
     const partial = phase === 'partial';
-    show(v.progress, partial);
+    show(v.progress, partial && this.full);
     if (partial) {
       const permille = Number((m.received * 1000n) / m.required);
       const pct = Math.min(100, permille / 10);
@@ -921,7 +965,7 @@ return class DogePayElement extends HTMLElement {
     }
 
     // Notice box for the wrong network.
-    show(v.notice, phase === 'wrongnet');
+    show(v.notice, phase === 'wrongnet' && this.full);
     if (phase === 'wrongnet') {
       const got = m.actualNetwork && m.actualNetwork !== 'unknown' ? `the ${netName(m.actualNetwork)}` : 'a network DogeJS does not know';
       v.notice.replaceChildren(
@@ -1228,10 +1272,9 @@ return class DogePayElement extends HTMLElement {
       this.walletBtn = undefined;
     } else {
       if (!this.walletBtn) {
-        const b = el('button', 'primary mydoge');
+        const b = el('button', 'mydoge');
         b.type = 'button';
         b.addEventListener('click', () => void this.payWithWallet());
-        v.actions.prepend(b);
         this.walletBtn = b;
       }
       const b = this.walletBtn;
@@ -1245,18 +1288,17 @@ return class DogePayElement extends HTMLElement {
       this.dogejsBtn?.remove();
       this.dogejsWait?.remove();
       this.dogejsBtn = this.dogejsWait = undefined;
+      this.arrange();
       return;
     }
     if (!this.dogejsBtn) {
       const b = el('button');
       b.type = 'button';
       b.addEventListener('click', () => this.payWithDogejs());
-      v.actions.insertBefore(b, v.open);
+      b.className = 'dogejs';
       this.dogejsBtn = b;
     }
     const b = this.dogejsBtn;
-    b.className = this.walletBtn ? 'secondary dogejs' : 'primary dogejs';
-    if (this.walletBtn && b.previousElementSibling !== this.walletBtn) v.actions.insertBefore(b, this.walletBtn.nextSibling);
     const busy = this.dogejsSession !== undefined;
     b.disabled = busy;
     b.setAttribute('aria-busy', String(busy));
@@ -1274,12 +1316,34 @@ return class DogePayElement extends HTMLElement {
       cancel.type = 'button';
       cancel.addEventListener('click', () => this.dogejsSession?.cancel());
       wait.append(show, cancel);
-      b.after(wait);
       this.dogejsWait = wait;
     } else if (!busy && this.dogejsWait) {
       this.dogejsWait.remove();
       this.dogejsWait = undefined;
     }
+    this.arrange();
+  }
+
+  /**
+   * One primary button, chosen by device: on a phone "Open wallet app"; on a computer "Pay with MyDoge"
+   * (only when the extension is there, on mainnet) or else "Pay with DogeJS Wallet". The others sit under
+   * "More options" (`options="full"` keeps them all in the main list, as before 0.8.0).
+   */
+  private arrange(): void {
+    const v = this.view;
+    if (!v) return;
+    const wallets = [this.walletBtn, this.dogejsBtn].filter((n): n is HTMLButtonElement => n !== undefined);
+    const order: HTMLElement[] = isPhone() && !this.full ? [v.open, ...wallets] : [...wallets, v.open];
+    order.forEach((n, i) => {
+      n.classList.toggle('primary', i === 0);
+      n.classList.toggle('secondary', i !== 0);
+    });
+    const seq = (items: HTMLElement[]): HTMLElement[] => items.flatMap((n) => (n === this.dogejsBtn && this.dogejsWait ? [n, this.dogejsWait] : [n]));
+    const main = this.full ? seq(order) : seq(order.slice(0, 1));
+    const rest = this.full ? [] : seq(order.slice(1));
+    place(v.actions, main);
+    place(v.moreBtns, rest);
+    v.moreBtns.hidden = rest.length === 0;
   }
 
   private cancelDogejs(): void {
@@ -1356,6 +1420,23 @@ return class DogePayElement extends HTMLElement {
     }
   }
 }
+}
+
+/** Puts `nodes` in `parent` in this order, touching the DOM only where it differs (a focused button stays focused). */
+function place(parent: HTMLElement, nodes: HTMLElement[]): void {
+  nodes.forEach((n, i) => {
+    if (parent.children[i] !== n) parent.insertBefore(n, parent.children[i] ?? null);
+  });
+  while (parent.children.length > nodes.length) (parent.lastElementChild as Element).remove();
+}
+
+/** Phones and tablets: the page is probably on the device that has the wallet app. */
+function isPhone(): boolean {
+  const n = globalThis.navigator as (Navigator & { userAgentData?: { mobile?: boolean } }) | undefined;
+  if (!n) return false;
+  if (typeof n.userAgentData?.mobile === 'boolean') return n.userAgentData.mobile;
+  const ua = n.userAgent ?? '';
+  return /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(ua) || (/Macintosh/.test(ua) && (n.maxTouchPoints ?? 0) > 1);
 }
 
 /** The amount as a big number: whole part in groups of three digits (spacing only, the text stays plain), fraction lighter. */

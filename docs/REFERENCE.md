@@ -2,10 +2,12 @@
 
 > The full reference. The short overview, screenshots and status are in the [README](../README.md).
 
-A `<doge-pay>` custom element: "Pay with DOGE" card with a scannable QR code, copyable address,
-"Open in wallet app" link, one-click "Pay with MyDoge" (when the extension is installed), "Pay with DogeJS Wallet" (a pop-up
-of the DogeJS Wallet, 0.7.0) and, optionally, payment status detection. One static file, no runtime requests
-unless you set `api`.
+A `<doge-pay>` custom element: a "Pay with DOGE" window that a shop customer understands at a glance. It shows the amount,
+**one** button chosen by device (phone: "Open wallet app"; computer: "Pay with DogeJS Wallet", or "Pay with MyDoge" when that
+extension is installed on mainnet), the QR code ("Or scan with your phone") and one status line that appears once something
+happens ("Waiting for payment…", "Confirming…", "Payment received" with a green check). Copy address, copy amount, the other
+wallet buttons and the details are behind a small **More options** button. Optional payment detection. One static file, no
+runtime requests unless you set `api`. Need the old, fully expanded layout? Add `options="full"`.
 
 ```html
 <script src="pay.js"></script>
@@ -83,6 +85,7 @@ Changing any attribute except `size`, `theme` and `qr-mark` re-renders the eleme
 | `confirmations` | `1` | Confirmations needed for `doge-pay:confirmed` (0 means confirmed as soon as seen, unsafe for anything of value). |
 | `poll` | `10` | Poll interval in seconds. |
 | `expires` | none | Unix timestamp (seconds). Shows "Valid until ...". If it passes with no payment seen, the card shows the expired state (no QR, no wallet link), stops detection and fires `doge-pay:expired`. If a payment was already seen it keeps watching and says so. |
+| `options` | simple | `full` shows everything expanded, as 0.7 did: all wallet buttons, copy buttons, the details, the three-step indicator, confirmation counts. Without it the window is the simple one (0.8.0). |
 | `size` | regular | `compact`: smaller card for tight spaces. |
 | `theme` | auto | `dark` or `light` forces a look. Without it the card follows the page's CSS `color-scheme`. |
 | `qr-mark` | off | The Dogecoin coin image in the middle of the QR code. Switches the code to error correction level H; the mark covers about 4% of the area. Tests decode the code with the mark area white and fully black. |
@@ -165,8 +168,9 @@ whenever you can.
 - A reorganisation, a replaced or vanished transaction, or a payment that moves to another block fires
   `doge-pay:reorged` and shows "A payment changed on the network (chain reorganisation). Waiting for it to settle...".
 - An invalid `api` (not an http(s) URL, or with a query or credentials) shows "Cannot start payment detection: ..." and the QR code stays usable.
-- Status texts: `Waiting for your payment`, `Paid too little: send X DOGE more`,
-  `Payment seen, confirming (1 of 3)`, `Paid`, `This payment window expired: start again`, `Can't reach the network. Retrying...`.
+- Status texts (simple window): `Waiting for payment…`, `Confirming…`, `Payment received`, `Paid too little: send X DOGE more`,
+  `This payment window expired`, `Can't reach the server. Retrying...`. With `options="full"` (the 0.7 wording): `Waiting for your payment`,
+  `Payment seen, confirming (1 of 3)`, `Paid`.
 
 ### Custom data source
 
@@ -231,7 +235,7 @@ fields above; `confirmed.amountKoinu` is now the cumulative total.
 ## Pay with MyDoge (0.6.0)
 
 If `window.doge` has a `requestTransaction` method (the MyDoge extension), the request has an `amount` and (0.7.0) the
-`network` is `mainnet`, the window shows **Pay with MyDoge** first, then **Pay with DogeJS Wallet** (0.7.0), then **Open in wallet app**, then the QR code ("Or scan with your phone's Dogecoin wallet").
+`network` is `mainnet`, the computer window's primary button is **Pay with MyDoge**; **Pay with DogeJS Wallet** and **Open wallet app** move under **More options** (0.8.0; with `options="full"` all three are listed as in 0.7: MyDoge, DogeJS Wallet, Open in wallet app).
 A click calls `getConnectionStatus()` and, if needed, `connect()`, then
 `requestTransaction({ recipientAddress, dogeAmount })` (the shape in the MyDogeWallet API docs). When the wallet accepts, the card says
 "Payment sent, waiting for it to arrive", fires `doge-pay:sent` (`{ txid, amountKoinu }`) and carries on through normal
@@ -244,7 +248,7 @@ on an expired card fires a cancelable `doge-pay:restart` (if you do not cancel i
 ## Pay with DogeJS Wallet (0.7.0)
 
 When the request has an `amount`, the window shows **Pay with DogeJS Wallet** after "Pay with MyDoge" (if shown) and before
-"Open in wallet app"; without MyDoge it is the primary button. "Pay with MyDoge" is shown only on `mainnet`.
+"Open in wallet app"; without MyDoge it is the primary button on a computer (on a phone the primary button is **Open wallet app** and this one sits under **More options**). "Pay with MyDoge" is shown only on `mainnet`.
 
 A click opens the wallet at `wallet-url` in a pop-up (420 x 720, nothing added to the URL; it must run from the click, as
 browsers allow pop-ups only then). The card waits for `{ type: "dogejs-wallet:ready", v: 1 }` from that window and the
@@ -263,6 +267,20 @@ the network refused it, not sure it went out, the window was closed, no answer w
 "Show the wallet window" and "Cancel" are offered while it waits. Protocol and the wallet's rules:
 [wallet/docs/PAY-REQUEST.md](https://github.com/DogeJS-Dev/wallet/blob/main/docs/PAY-REQUEST.md). A COOP header (`Cross-Origin-Opener-Policy:
 same-origin`) on the shop page would stop the pop-up from answering.
+
+## The simple window (0.8.0)
+
+Top to bottom, and nothing else: who or what and the amount (large); one primary button; the QR code with "Or scan with your
+phone"; a status line that only appears once there is something to say; a small **More options** button (collapsed) that
+reveals Copy address, Copy amount, the other wallet buttons and **Details** (network, label, full address, expiry, last checked).
+
+- The primary button follows the device: phones and tablets (`navigator.userAgentData.mobile`, else the user agent) get
+  **Open wallet app**; computers get **Pay with MyDoge** when the extension is detected and the network is mainnet, otherwise
+  **Pay with DogeJS Wallet**. Without an `amount` it is **Open wallet app** (the wallets need an amount).
+- The three-step indicator shows only while a payment is in progress (seen, not yet done). No confirmation counts: "Confirming…".
+- Part paid, expired, offline and a server on the wrong network are each one sentence and (where there is one) one button.
+  The progress bar and the wrong-network box are in `options="full"` only.
+- Nothing changed for integrators: every attribute, event, detail shape and CSS custom property of 0.7.1 still works.
 
 ## Look, states and theming
 
@@ -323,7 +341,7 @@ Open `demo/index.html` after building. Its address is a placeholder that must no
 
 ## Status
 
-Version 0.7.0, not published to npm. Not audited. Tested with jsdom and in a headless browser. Payment detection has only been run against mocks, never against a
+Version 0.8.0, not published to npm. Not audited. Tested with jsdom and in a headless browser. Payment detection has only been run against mocks, never against a
 real Esplora or electrs-doge server, and nothing has been run against the real Dogecoin network. Client-side detection is a convenience for showing status: verify
 payments on your own server against your own node.
 

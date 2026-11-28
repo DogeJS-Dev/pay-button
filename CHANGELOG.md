@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.8.0
+
+The simple window. A shop owner's customer sees an amount, one button, a QR code and one status line; everything else is behind a small "More options" button. All attributes, events, detail shapes and CSS custom properties of 0.7.1 are unchanged.
+
+### Changed (default layout)
+- **Top to bottom:** who or what and the amount (large); ONE primary button; the QR code with "Or scan with your phone"; a status line that only appears once there is something to say; "More options" (collapsed).
+- **One primary button, by device.** Phones and tablets: "Open wallet app". Computers: "Pay with MyDoge" only when the extension is detected and the network is mainnet, otherwise "Pay with DogeJS Wallet". Without an `amount` it is "Open wallet app".
+- **More options** reveals Copy address, Copy amount, the other wallet buttons and "Details" (network, label, full address, expiry, last checked). Collapsed by default; a real button with `aria-expanded`; reachable by keyboard and inside the dialog focus trap.
+- **Status line:** hidden until something happens. "Waiting for payment…", then "Confirming…" (no counts), then the green check with "Payment received" and the amount. The three-step indicator shows only while a payment is in progress.
+- Part paid, expired, offline and wrong network are one sentence and one button each (the progress bar and the wrong-network box are no longer shown by default).
+- The label is larger; the copy-amount pill moved into More options.
+
+### Added
+- `options="full"`: the 0.7 layout with everything expanded (all wallet buttons, copy buttons, details open, steps and counts, 0.7 wording).
+- Tests: 182 -> 193 (`test/simple.test.ts`); the existing suites run with `options="full"` and so still prove the 0.7 behaviour.
+
+
 ## 0.7.1
 
 Polish. All attributes, events, detail shapes and CSS custom properties are unchanged.

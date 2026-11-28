@@ -16,6 +16,7 @@ afterEach(() => {
 
 function mount(attrs: Record<string, string>, backendFactory?: () => ChainBackend): DogePayElement {
   const e = document.createElement('doge-pay') as DogePayElement;
+  e.setAttribute('options', 'full');
   if (backendFactory) e.backendFactory = backendFactory;
   for (const [k, v] of Object.entries({ address: ADDR, ...attrs })) e.setAttribute(k, v);
   document.body.append(e);

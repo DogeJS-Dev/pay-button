@@ -101,6 +101,7 @@ const payTx = (koinu: bigint, address = ADDR, id = 1): Transaction => ({
 });
 function mount(attrs: Record<string, string>, state?: { txs: Transaction[] }): DogePayElement {
   const e = document.createElement('doge-pay') as DogePayElement;
+  e.setAttribute('options', 'full');
   if (state) e.backendFactory = () => chain(state);
   for (const [k, v] of Object.entries({ address: ADDR, ...attrs })) e.setAttribute(k, v);
   document.body.append(e);
@@ -112,7 +113,7 @@ describe('Pay with DogeJS Wallet: the row', () => {
     const e = mount({ amount: '20' });
     const actions = q(e, '.actions') as HTMLElement;
     expect([...actions.children].map((c) => c.textContent)).toEqual(['Pay with DogeJS Wallet', 'Open in wallet app']);
-    expect(dogejs(e)!.className).toBe('primary dogejs');
+    expect(dogejs(e)!.className).toBe('dogejs primary');
     expect(q(e, 'button.primary')).toBe(dogejs(e));
     expect(dogejs(e)!.querySelector('img')!.getAttribute('alt')).toBe('');
     const f = mount({});

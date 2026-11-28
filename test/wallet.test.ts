@@ -79,6 +79,7 @@ const pay = (koinu: bigint, id = 1): Transaction => ({
 
 function mount(attrs: Record<string, string>, state?: { txs: Transaction[] }): DogePayElement {
   const e = document.createElement('doge-pay') as DogePayElement;
+  e.setAttribute('options', 'full');
   if (state) e.backendFactory = () => chain(state);
   for (const [k, v] of Object.entries({ address: ADDR, ...attrs })) e.setAttribute(k, v);
   document.body.append(e);
@@ -102,7 +103,7 @@ describe('Pay with MyDoge', () => {
     const actions = q(e, '.actions') as HTMLElement;
     expect([...actions.children].map((c) => c.textContent)).toEqual(['Pay with MyDoge', 'Pay with DogeJS Wallet', 'Open in wallet app']);
     expect(q(e, 'button.primary')?.textContent).toBe('Pay with MyDoge'); // one primary button
-    expect(q(e, 'button.dogejs')?.className).toBe('secondary dogejs');
+    expect(q(e, 'button.dogejs')?.className).toBe('dogejs secondary');
     const order = [...(e.shadowRoot?.querySelectorAll('.actions, .stage, .scan') ?? [])].map((n) => n.className.split(' ')[0]);
     expect(order).toEqual(['row', 'stage', 'scan']);
   });
@@ -258,6 +259,7 @@ describe('recovery buttons', () => {
     const state = { txs: [] as Transaction[] };
     let fail = true;
     const e = document.createElement('doge-pay') as DogePayElement;
+    e.setAttribute('options', 'full');
     const backend = chain(state);
     e.backendFactory = () => ({ ...backend, getAddressTransactions: async () => { if (fail) throw new Error('down'); return state.txs; } });
     for (const [k, v] of Object.entries({ address: ADDR, amount: '5', api: 'http://x.invalid', poll: '1' })) e.setAttribute(k, v);
