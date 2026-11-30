@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 (2026-11-30)
+
+- Build: the coin mark script is imported from this package, so a fresh clone builds on its own.
+
 ## 0.9.0
 
 Polish for the window that other people's customers see. Attributes, events, detail shapes and CSS custom properties are unchanged; the new attributes are optional.

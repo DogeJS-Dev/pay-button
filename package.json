@@ -1,6 +1,6 @@
 {
   "name": "@dogejs/pay",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "<doge-pay> custom element: Dogecoin payment QR, URI and optional status detection. Static files only.",
   "keywords": [
     "dogecoin",
