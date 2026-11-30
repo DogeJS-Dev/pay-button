@@ -32,8 +32,12 @@ export function markBox(modules: number): { start: number; size: number } {
   return { start: (modules - size) / 2, size };
 }
 
+function escAttr(v: string): string {
+  return v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
 /** Renders a module matrix as an SVG string (dark modules as one path, with quiet zone, optional centre mark). */
-export function matrixToSvg(matrix: boolean[][], options: { mark?: boolean } = {}): string {
+export function matrixToSvg(matrix: boolean[][], options: { mark?: boolean; markHref?: string } = {}): string {
   const total = matrix.length + QUIET_ZONE * 2;
   let path = '';
   matrix.forEach((row, r) => {
@@ -55,7 +59,7 @@ export function matrixToSvg(matrix: boolean[][], options: { mark?: boolean } = {
     const pad = box.size * 0.14;
     mark =
       `<rect x="${x}" y="${x}" width="${box.size}" height="${box.size}" rx="${(box.size * 0.18).toFixed(2)}" fill="#fff"/>` +
-      `<image href="${COIN_IMG}" x="${x + pad}" y="${x + pad}" width="${box.size - pad * 2}" height="${box.size - pad * 2}"/>`;
+      `<image href="${escAttr(options.markHref ?? COIN_IMG)}" x="${x + pad}" y="${x + pad}" width="${box.size - pad * 2}" height="${box.size - pad * 2}"/>`;
   }
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" ` +
@@ -65,6 +69,6 @@ export function matrixToSvg(matrix: boolean[][], options: { mark?: boolean } = {
 }
 
 /** QR code as SVG text. With `mark`, error correction level H is used and the coin mark is drawn in the centre. */
-export function qrSvg(text: string, options: { mark?: boolean } = {}): string {
+export function qrSvg(text: string, options: { mark?: boolean; markHref?: string } = {}): string {
   return matrixToSvg(qrMatrix(text, options.mark ? 'H' : 'M'), options);
 }

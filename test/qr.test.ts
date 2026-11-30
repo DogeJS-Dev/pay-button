@@ -109,7 +109,7 @@ describe('qr centre mark', () => {
     const svg = matrixToSvg(m, { mark: true });
     const { start, size } = markBox(m.length);
     expect(svg).toContain(`<rect x="${start + 4}" y="${start + 4}" width="${size}" height="${size}"`);
-    expect(svg).toContain('<image href="data:image/png;base64,');
+    expect(svg).toContain('<image href="data:image/');
     expect(matrixToSvg(m)).not.toContain('<image');
     expect(svg).toContain(`viewBox="0 0 ${m.length + 8} ${m.length + 8}"`); // quiet zone kept
   });

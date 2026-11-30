@@ -42,7 +42,7 @@ Use a fresh address for each order, and drop `network="testnet"` for real paymen
 Nothing is on npm yet, so install straight from this repository (it needs a public repository, or a GitHub login that can read it). The `prepare` script builds `dist` as part of the install. For a plain page, copy `dist/pay.js` to your own static host and load it with a script tag. With a bundler, import `@dogejs/pay/element` once.
 
 ```sh
-npm install github:DogeJS-Dev/pay-button#v0.8.0
+npm install github:DogeJS-Dev/pay-button#v0.9.0
 ```
 
 The helpers run in Node 20 or later without a DOM:
@@ -73,7 +73,7 @@ The full reference, with every attribute and event, is in [docs/REFERENCE.md](do
 
 ## Status
 
-Version 0.8.0. It is not published to npm yet, so you install it from git. It has had no external security review. It is tested with jsdom and in a headless browser. Payment detection has only been run against mocks, never against a real Esplora or electrs-doge server, and nothing has been run against the real Dogecoin network. The button artwork's licence and the Dogecoin trademark guidelines still need to be confirmed before wide distribution (see `THIRD_PARTY_LICENSES`).
+Version 0.9.0. It is not published to npm yet, so you install it from git. It has had no external security review. It is tested with jsdom and in a headless browser. Payment detection has only been run against mocks, never against a real Esplora or electrs-doge server, and nothing has been run against the real Dogecoin network. The button artwork's licence and the Dogecoin trademark guidelines still need to be confirmed before wide distribution (see `THIRD_PARTY_LICENSES`).
 
 ## Contributing
 

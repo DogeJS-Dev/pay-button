@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.0
+
+Polish for the window that other people's customers see. Attributes, events, detail shapes and CSS custom properties are unchanged; the new attributes are optional.
+
+### Added
+- **Phone bottom sheet** (button mode, below 30rem): full width, safe-area padding, grab handle, drag down to close (touch/pen only), no body scroll.
+- **`fiat`** attribute: merchant-supplied text under the DOGE amount (display only, no rate fetching).
+- **Countdown** ("Time left 4:59") only when `expires` is set and within a day; runs only while the window is visible.
+- **Paid moment:** subtle sparkles, "You can close this window." in a window, focus moves to Done.
+- **`mark`** attribute (image URL or `none`) and a single build-time source for the mark: `pay-button/assets/mark.png` (+ `scripts/mark.mjs`, `scripts/rebuild.sh`). The QR centre uses it too, on a white tile.
+- **`disabled`** attribute for the button; disabled, forced-colors and print styles.
+- Rate-limited free service: "The free service is busy. Trying again in a moment..."
+- README: host CSS for a loading skeleton, three themes, the mark artwork requirements.
+
+### Changed
+- Focus ring on the button is now ink-coloured (the yellow ring was nearly invisible on light pages). QR tile a little larger (12.5rem, 13.5rem max on phones).
+
+### Tests
+- 193 -> 208 (new `test/aa4.test.ts`, including QR decoding with noise, stripe and black artwork under the mark tile). `dist/pay.js` 107,334 B raw (was 102,819), 38.9 KB gzip -9 (was 37.5).
+
 ## 0.8.0
 
 The simple window. A shop owner's customer sees an amount, one button, a QR code and one status line; everything else is behind a small "More options" button. All attributes, events, detail shapes and CSS custom properties of 0.7.1 are unchanged.

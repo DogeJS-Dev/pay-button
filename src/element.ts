@@ -57,8 +57,9 @@ h2{margin:0;font-size:.875rem;font-weight:600;display:flex;align-items:center;ga
 .unit{font-size:.875rem;font-weight:600;color:var(--_muted);letter-spacing:.08em;margin-inline-start:.25em}
 .label{margin:0;font-weight:600;font-size:1.0625rem}
 .message{margin:0;color:var(--_muted);font-size:.875rem}
+.fiat{margin:0;color:var(--_muted);font-size:.9375rem;font-variant-numeric:tabular-nums}
 .meta{margin:0;color:var(--_muted);font-size:.8125rem}
-.stage{position:relative;width:11.5rem;aspect-ratio:1;margin:0 auto;flex:none;max-width:100%}
+.stage{position:relative;width:12.5rem;aspect-ratio:1;margin:0 auto;flex:none;max-width:100%}
 .qr{width:100%;aspect-ratio:1;background:#fff;border:1px solid var(--_line);border-radius:12px;padding:.5rem;transition:opacity .3s ease}
 .qr svg{display:block;width:100%;height:100%}
 [data-state=detected] .qr,[data-state=confirming] .qr{opacity:.25}
@@ -67,6 +68,9 @@ h2{margin:0;font-size:.875rem;font-weight:600;display:flex;align-items:center;ga
 .success .disc{fill:var(--_ok);transform-origin:50% 50%;animation:pop .45s cubic-bezier(.2,1.3,.4,1) both}
 .success .halo{fill:none;stroke:var(--_ok);stroke-width:2;transform-origin:50% 50%;animation:halo .9s .15s ease-out both}
 .success .tick{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:0;animation:draw-tick .4s .3s ease-out both}
+.sparks{position:absolute;inset:0;pointer-events:none}.sparks i{position:absolute;left:50%;top:50%;width:.375rem;height:.375rem;margin:-.1875rem;border-radius:50%;background:var(--_accent);opacity:0;animation:spark .9s .35s ease-out both;--a:calc(var(--k)*60deg)}.sparks i:nth-child(even){background:var(--_ok);width:.3125rem;height:.3125rem}
+.success{position:relative}
+.sclose{margin:.25rem 0 0;font-size:.8125rem;color:var(--_muted)}
 .stitle{margin:.5rem 0 0;font-size:1.125rem;font-weight:700;color:var(--_ink)}
 .ssub{margin:0;font-size:.875rem;color:var(--_muted)}
 [data-state=confirmed] .stage{width:auto;aspect-ratio:auto}
@@ -147,6 +151,7 @@ a.btn.secondary:hover{opacity:1;background:var(--_soft)}
 button:focus-visible,a.btn:focus-visible{outline:2px solid var(--_ink);outline-offset:2px}
 .statusbox{display:flex;flex-direction:column;gap:.25rem;min-height:1.5rem}
 .status{margin:0;font-size:.875rem;color:var(--_muted)}
+.timer{margin:0;font-size:.8125rem;color:var(--_muted);font-variant-numeric:tabular-nums}.timer.soon{color:var(--_warn);font-weight:600}
 [data-state=confirmed] .status{color:var(--_ok);font-weight:600}
 [data-offline=true] .status{color:var(--_warn)}
 .checked{margin:0;font-size:.75rem;color:var(--_muted);opacity:.85;font-variant-numeric:tabular-nums}
@@ -170,6 +175,8 @@ button:focus-visible,a.btn:focus-visible{outline:2px solid var(--_ink);outline-o
 :host([size=compact]) .message,:host([size=compact]) .status{font-size:.8125rem}
 :host([size=compact]) .success svg{width:3.75rem;height:3.75rem}
 @container (max-width:17rem){.card{padding:1rem;gap:.75rem}.steps li{font-size:0}.steps li.now{font-size:.75rem}.steps li::before{font-size:.6875rem}.steps i{min-width:.25rem}.amount{font-size:2rem}button,a.btn{padding:.5rem .5rem;font-size:.875rem}}
+@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateY(-1.6rem) scale(.6)}100%{opacity:0;transform:rotate(var(--a)) translateY(-3.3rem) scale(1)}}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes halo{from{transform:scale(1);opacity:.55}to{transform:scale(1.45);opacity:0}}
@@ -188,7 +195,8 @@ box-shadow:0 1px 2px rgba(47,34,12,.18);transition:transform .12s ease,box-shado
 :host([button-block]) .trig{width:100%}
 .trig:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(47,34,12,.22);opacity:1}
 .trig:active{transform:none;box-shadow:0 1px 2px rgba(47,34,12,.18)}
-.trig:focus-visible{outline:3px solid var(--_accent);outline-offset:3px}
+.trig:focus-visible{outline:3px solid var(--_ink);outline-offset:3px}
+.trig:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
 .trig img{width:var(--coin);height:var(--coin);flex:none;display:block}
 .trig[data-size=sm]{--h:2.5rem;--fs:.9375rem;--coin:1.5rem;--px:1rem;--r:10px}
 .trig[data-size=lg]{--h:3.75rem;--fs:1.3125rem;--coin:2.5rem;--px:1.5rem;--r:14px}
@@ -224,9 +232,13 @@ button.x svg{width:1rem;height:1rem}
 .dlg .donebtn{flex:1 1 auto;width:100%;min-height:3rem}
 .extra{position:sticky;bottom:0;padding:1rem 1.5rem 1.25rem;border-top:1px solid var(--_line);background:var(--_soft)}
 .extra[hidden]{display:none!important}
-@media (max-width:30rem){.dlg{width:calc(100vw - 1rem)}.dlg .card{padding:1rem 1rem 1.25rem}.extra{padding:.75rem 1rem 1rem}}
+.grab{display:none}
+@media (max-width:30rem){.dlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:calc(100dvh - .75rem);transition:transform .2s ease}.dlg[open]{animation:sheet .25s cubic-bezier(.2,.8,.2,1)}.dlg.drag{transition:none}
+.grab{display:block;position:sticky;top:0;z-index:1;height:1.5rem;margin-bottom:-1.5rem;touch-action:none;cursor:grab}.grab::after{content:"";position:absolute;inset-inline-start:50%;transform:translateX(-50%);top:.5rem;width:2.5rem;height:.25rem;border-radius:99px;background:var(--_line2)}
+.dlg .head{touch-action:none}.dlg .card{padding:1.5rem 1rem calc(1.25rem + env(safe-area-inset-bottom,0px))}.extra{padding:.75rem 1rem calc(1rem + env(safe-area-inset-bottom,0px))}.stage{width:min(13.5rem,62vw)}}
+@media print{:host([mode=button]){display:none!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media (forced-colors:active){.fill,.steps li.on::before{background:Highlight}.badge,.addrbox,.qr{border:1px solid CanvasText}}
+@media (forced-colors:active){.trig{border-color:ButtonText}.trig:disabled{border-color:GrayText}.fill,.steps li.on::before{background:Highlight}.badge,.addrbox,.qr{border:1px solid CanvasText}}
 `;
 
 const ICON = {
@@ -291,6 +303,8 @@ interface Model {
   network: Network;
   expiresMs: number | undefined;
   lateNote: boolean;
+  /** The free public service's request budget ran out (RATE_LIMITED). */
+  limited: boolean;
 }
 
 interface View {
@@ -317,6 +331,7 @@ interface View {
   statusbox: HTMLElement;
   addrbox: HTMLElement;
   status: HTMLElement;
+  timer: HTMLElement;
   checked: HTMLElement;
   checkedDt: HTMLElement;
   walletErr: HTMLElement;
@@ -329,7 +344,7 @@ function createDogePayElement(): DogePayElementConstructor {
 return class DogePayElement extends HTMLElement {
   static readonly observedAttributes = [
     'address', 'amount', 'label', 'message', 'network', 'api', 'confirmations', 'poll', 'since', 'expires', 'qr-mark',
-    'mode', 'options', 'button-style', 'button-size', 'button-label', 'button-block', 'wallet-url',
+    'mode', 'options', 'button-style', 'button-size', 'button-label', 'button-block', 'wallet-url', 'fiat', 'mark', 'disabled',
   ];
 
   /** Replace to use a custom data source instead of the `api` attribute. */
@@ -408,6 +423,8 @@ return class DogePayElement extends HTMLElement {
     this.watcher = undefined;
     clearTimeout(this.expiryTimer);
     clearTimeout(this.netTimer);
+    clearTimeout(this.tick);
+    this.tick = undefined;
     this.expiryTimer = this.netTimer = undefined;
     this.netAbort?.abort();
     this.netAbort = undefined;
@@ -424,7 +441,24 @@ return class DogePayElement extends HTMLElement {
   private drawQr(): void {
     const v = this.view;
     if (!v) return;
-    v.qr.innerHTML = qrSvg(this.uri, { mark: this.hasAttribute('qr-mark') });
+    const mark = (this.getAttribute('mark') ?? '').trim();
+    // The centre mark always sits on its own white tile (0.2 of the width, level H), so any artwork scans; mark="none" drops it.
+    v.qr.innerHTML = qrSvg(this.uri, { mark: this.hasAttribute('qr-mark') && mark.toLowerCase() !== 'none', ...(mark !== '' ? { markHref: mark } : {}) });
+  }
+
+  /**
+   * The coin/pay mark: the built-in one (assets/mark.* at build time) or the integrator's `mark` attribute
+   * (an image URL; `none` hides it). A mark that fails to load falls back to the built-in one.
+   */
+  private markImg(size: number, cls = ''): HTMLImageElement | undefined {
+    const attr = (this.getAttribute('mark') ?? '').trim();
+    if (attr.toLowerCase() === 'none') return undefined;
+    const i = el('img', cls);
+    i.alt = '';
+    i.width = i.height = size;
+    i.src = attr !== '' ? attr : COIN_IMG;
+    if (attr !== '') i.addEventListener('error', () => { i.src = COIN_IMG; }, { once: true });
+    return i;
   }
 
   private isButton(): boolean {
@@ -463,13 +497,12 @@ return class DogePayElement extends HTMLElement {
     const head = el('div', 'head');
     const title = el('h2', '', 'Pay with DOGE');
     title.id = 'ttl';
-    const coin = el('span', 'coin');
-    const coinImg = el('img');
-    coinImg.src = COIN_IMG;
-    coinImg.alt = '';
-    coinImg.width = coinImg.height = 24;
-    coin.append(coinImg);
-    title.prepend(coin);
+    const coinImg = this.markImg(24);
+    if (coinImg) {
+      const coin = el('span', 'coin');
+      coin.append(coinImg);
+      title.prepend(coin);
+    }
     const badge = el('span', 'badge');
     if (button) {
       const close = el('button', 'x');
@@ -523,6 +556,8 @@ return class DogePayElement extends HTMLElement {
     let copyAmount: HTMLButtonElement | undefined;
     if (amountText) {
       box.append(amountNode(amountText));
+      const fiat = (this.getAttribute('fiat') ?? '').trim().slice(0, 40);
+      if (fiat) box.append(el('p', 'fiat', fiat));
       copyAmount = this.pill('Copy amount');
     }
     if (label) box.append(el('p', 'label', label));
@@ -545,9 +580,17 @@ return class DogePayElement extends HTMLElement {
     const qr = el('div', 'qr');
     const success = el('div', 'success');
     success.innerHTML = ICON.success;
-    success.append(el('p', 'stitle', this.full ? 'Paid' : 'Payment received'));
+    const sparks = el('div', 'sparks');
+    sparks.setAttribute('aria-hidden', 'true');
+    for (let k = 0; k < 6; k++) {
+      const sp = el('i');
+      sp.style.setProperty('--k', String(k));
+      sparks.append(sp);
+    }
+    success.append(sparks, el('p', 'stitle', this.full ? 'Paid' : 'Payment received'));
     const successSub = el('p', 'ssub');
     success.append(successSub);
+    if (button && !this.full) success.append(el('p', 'sclose', 'You can close this window.'));
     success.hidden = true;
     const gone = el('div', 'gone');
     gone.innerHTML = ICON.clock;
@@ -564,7 +607,10 @@ return class DogePayElement extends HTMLElement {
     const status = el('p', 'status');
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
-    statusbox.append(status);
+    const timer = el('p', 'timer');
+    timer.setAttribute('role', 'timer');
+    timer.hidden = true;
+    statusbox.append(status, timer);
     card.append(statusbox);
 
     const notice = el('p', 'notice');
@@ -663,7 +709,7 @@ return class DogePayElement extends HTMLElement {
       card.append(done);
     }
 
-    this.view = { card, badge, qr, stage, success, successSub, done, gone, progress, fill, ptext, steps, notice, meta, actions, moreBtns, scan, more, moreToggle, moreBody, statusbox, addrbox, status, checked: checkedEl, checkedDt, walletErr, recover, recoverBtn, open };
+    this.view = { card, badge, qr, stage, success, successSub, done, gone, progress, fill, ptext, steps, notice, meta, actions, moreBtns, scan, more, moreToggle, moreBody, statusbox, addrbox, status, timer, checked: checkedEl, checkedDt, walletErr, recover, recoverBtn, open };
     const confirmations = intAttr(this.getAttribute('confirmations'), 1, 0);
     this.model = {
       phase: 'idle',
@@ -679,6 +725,7 @@ return class DogePayElement extends HTMLElement {
       network,
       expiresMs,
       lateNote: false,
+      limited: false,
     };
     this.drawQr();
     // A changed attribute redraws the card: an open dialog stays open (no new open event).
@@ -721,7 +768,10 @@ return class DogePayElement extends HTMLElement {
       extra.hidden = slot.assignedNodes().length === 0;
     });
     extra.append(slot);
-    dialog.append(card, extra);
+    const grab = el('div', 'grab');
+    grab.setAttribute('aria-hidden', 'true');
+    dialog.append(grab, card, extra);
+    this.swipeToClose(dialog);
     trigger.addEventListener('click', () => this.open());
     dialog.addEventListener('click', (e) => {
       if (e.target === dialog) this.close();
@@ -738,6 +788,44 @@ return class DogePayElement extends HTMLElement {
     this.drawTrigger();
   }
 
+  /** Phones (bottom sheet): drag the top of the sheet down to close it. Touch and pen only; the close button always works. */
+  private swipeToClose(dialog: HTMLDialogElement): void {
+    let startY = 0;
+    let dy = 0;
+    let t0 = 0;
+    let id = -1;
+    const sheet = (): boolean => typeof matchMedia === 'function' && matchMedia('(max-width:30rem)').matches;
+    const grabbed = (e: PointerEvent): boolean => {
+      const t = e.composedPath()[0] as Element | undefined;
+      return !!t && !!t.closest && !t.closest('button,a,summary') && !!t.closest('.grab,.head');
+    };
+    dialog.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || !sheet() || !grabbed(e) || dialog.scrollTop > 0) return;
+      id = e.pointerId;
+      startY = e.clientY;
+      dy = 0;
+      t0 = Date.now();
+      dialog.classList.add('drag');
+      try { dialog.setPointerCapture(id); } catch { /* not capturable: the drag still works while the pointer stays over the sheet */ }
+    });
+    dialog.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return;
+      dy = Math.max(0, e.clientY - startY);
+      dialog.style.transform = dy > 0 ? `translateY(${dy}px)` : '';
+    });
+    const end = (e: PointerEvent): void => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      dialog.classList.remove('drag');
+      const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
+      dialog.style.transform = '';
+      if (dy > 110 || fast) this.close();
+      dy = 0;
+    };
+    dialog.addEventListener('pointerup', end);
+    dialog.addEventListener('pointercancel', end);
+  }
+
   private drawTrigger(): void {
     const t = this.trigger;
     if (!t) return;
@@ -750,13 +838,8 @@ return class DogePayElement extends HTMLElement {
     t.dataset['style'] = bstyle;
     t.dataset['size'] = size;
     t.replaceChildren();
-    const img = (): HTMLImageElement => {
-      const i = el('img');
-      i.src = COIN_IMG;
-      i.alt = '';
-      i.width = i.height = 48;
-      return i;
-    };
+    const img = (): HTMLImageElement | HTMLSpanElement => this.markImg(48) ?? el('span');
+    t.disabled = this.hasAttribute('disabled');
     const text = (): string => custom || (bstyle === 'pill' && amount ? `Pay ${amount} DOGE` : 'Pay with DOGE');
     t.removeAttribute('aria-label');
     if (bstyle === 'coin') {
@@ -795,6 +878,7 @@ return class DogePayElement extends HTMLElement {
     if (typeof d.showModal === 'function') d.showModal();
     else d.setAttribute('open', '');
     d.focus();
+    this.tickTimer();
   }
 
   /** Button mode: close the payment dialog (detection keeps running). */
@@ -884,7 +968,7 @@ return class DogePayElement extends HTMLElement {
     const money = (k: bigint): string => `${formatKoinu(k)} DOGE`;
     let text: string;
     if (m.note !== undefined) text = m.note;
-    else if (m.offline) text = "Can't reach the server. Retrying...";
+    else if (m.offline) text = m.limited ? 'The free service is busy. Trying again in a moment...' : "Can't reach the server. Retrying...";
     else {
       switch (phase) {
         case 'idle': text = this.walletSent ? `Payment sent from ${this.sentBy}` : !this.full ? '' : m.amountSet ? 'Pay with a wallet, or scan the code' : 'Send any amount of DOGE to this address'; break;
@@ -899,7 +983,7 @@ return class DogePayElement extends HTMLElement {
       }
     }
     if (v.status.textContent !== text) v.status.textContent = text; // same text again would be announced again
-    show(v.statusbox, text !== '');
+    show(v.statusbox, text !== '' || !v.timer.hidden);
 
     // Three steps: Pay, Confirming, Done.
     const stepNow = phase === 'confirmed' ? 3 : phase === 'detected' || phase === 'confirming' ? 2 : phase === 'expired' ? 0 : 1;
@@ -924,7 +1008,13 @@ return class DogePayElement extends HTMLElement {
       ? `${money(m.received > 0n ? m.received : m.required)}${this.full ? ' received' : ''}`
       : this.full ? (m.need > 0 ? `${m.need} confirmation${m.need === 1 ? '' : 's'}` : 'Seen on the network') : '';
     show(v.successSub, v.successSub.textContent !== '');
-    if (v.done) show(v.done, phase === 'confirmed');
+    if (v.done) {
+      const wasHidden = v.done.hidden;
+      show(v.done, phase === 'confirmed');
+      // The focused control just disappeared (status/wallet button): keep keyboard users in the dialog, on the "what now" button.
+      const ae = this.shadowRoot?.activeElement;
+      if (wasHidden && phase === 'confirmed' && this.dialog?.open && ae && ae !== this.dialog) v.done.focus();
+    }
     show(v.gone, expired);
     show(v.actions, !expired);
     show(v.more, !expired && phase !== 'confirmed');
@@ -974,6 +1064,7 @@ return class DogePayElement extends HTMLElement {
       );
     }
 
+    this.tickTimer();
     // Expiry line and last-checked line.
     if (m.expiresMs !== undefined) {
       const when = new Date(m.expiresMs);
@@ -995,6 +1086,34 @@ return class DogePayElement extends HTMLElement {
       show(v.checked, false);
       show(v.checkedDt, false);
     }
+  }
+
+  private tick: ReturnType<typeof setTimeout> | undefined;
+
+  /** The "Time left" line: only when an expiry is set (and within a day), while the request can still be paid. */
+  private tickTimer(): void {
+    clearTimeout(this.tick);
+    this.tick = undefined;
+    const m = this.model;
+    const v = this.view;
+    if (!m || !v) return;
+    const left = m.expiresMs === undefined ? -1 : m.expiresMs - Date.now();
+    const shown = !this.isButton() || this.dialog?.open === true;
+    const live = shown && left > 0 && left <= 86_400_000 && !m.lateNote && ['idle', 'checking', 'waiting', 'partial', 'wrongnet'].includes(m.phase);
+    if (!live) {
+      v.timer.hidden = true;
+      v.statusbox.hidden = v.status.textContent === '';
+      return;
+    }
+    const s = Math.ceil(left / 1000);
+    const hh = Math.floor(s / 3600);
+    const mm = Math.floor((s % 3600) / 60);
+    const ss = String(s % 60).padStart(2, '0');
+    v.timer.textContent = `Time left ${hh > 0 ? `${hh}:${String(mm).padStart(2, '0')}` : mm}:${ss}`;
+    v.timer.classList.toggle('soon', s <= 60);
+    v.timer.hidden = false;
+    v.statusbox.hidden = false;
+    this.tick = setTimeout(() => this.tickTimer(), 1000);
   }
 
   private armExpiry(): void {
@@ -1068,6 +1187,7 @@ return class DogePayElement extends HTMLElement {
           if (isBackendError(e) && e.code === 'WRONG_NETWORK') return this.wrongNetwork(e.actualNetwork ?? 'unknown');
           failures++;
           m.offline = true;
+          m.limited = isBackendError(e) && e.code === 'RATE_LIMITED';
           this.update();
           this.netTimer = setTimeout(attempt, Math.min(pollSeconds * 2 ** Math.min(failures, 8), 300) * 1000);
         },
@@ -1186,8 +1306,9 @@ return class DogePayElement extends HTMLElement {
         m.lastChecked = p.at;
         this.update();
       }),
-      watcher.on('error', () => {
+      watcher.on('error', (ev) => {
         m.offline = true;
+        m.limited = isBackendError(ev.error) && ev.error.code === 'RATE_LIMITED';
         this.update();
       }),
     ];
@@ -1303,10 +1424,8 @@ return class DogePayElement extends HTMLElement {
     b.disabled = busy;
     b.setAttribute('aria-busy', String(busy));
     const label = busy ? 'Approve in the wallet window...' : this.dogejsFailed ? 'Try again with DogeJS Wallet' : m.phase === 'partial' ? `Pay ${formatKoinu(rest)} DOGE with DogeJS Wallet` : 'Pay with DogeJS Wallet';
-    const img = el('img', 'wcoin');
-    img.src = COIN_IMG;
-    img.alt = '';
-    b.replaceChildren(img, el('span', '', label));
+    const img = this.markImg(20, 'wcoin');
+    b.replaceChildren(...(img ? [img] : []), el('span', '', label));
     if (busy && !this.dogejsWait) {
       const wait = el('p', 'wallet-wait');
       const show = el('button', 'link', 'Show the wallet window');

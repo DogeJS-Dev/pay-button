@@ -48,7 +48,7 @@ describe('<doge-pay mode="button">', () => {
       const e = mount({ 'button-style': style, 'button-size': size });
       expect(trig(e).dataset['style']).toBe(style);
       expect(trig(e).dataset['size']).toBe(size);
-      expect(trig(e).querySelector('img')?.src.startsWith('data:image/png;base64,') || style === 'pill').toBe(true);
+      expect(trig(e).querySelector('img')?.src.startsWith('data:image/') || style === 'pill').toBe(true);
     }
   });
 

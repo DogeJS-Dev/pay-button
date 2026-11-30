@@ -1,6 +1,10 @@
 import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
+import { writeCoin } from '../pay/scripts/mark.mjs';
+
+// The coin/pay mark comes from ONE file, pay-button/assets/mark.png (see scripts/mark.mjs).
+await writeCoin(process.cwd(), 'The DogeJS coin/pay mark as a data URI. Used for the card title, the buttons and the optional QR centre.');
 
 // The element's CSS is a template string in src/element.ts. Squeeze its whitespace and comments at build time
 // (nothing in it depends on them) so every copy of the bundle is a little smaller.

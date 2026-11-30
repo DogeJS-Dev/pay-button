@@ -95,6 +95,9 @@ Changing any attribute except `size`, `theme` and `qr-mark` re-renders the eleme
 | `button-label` | by style | Button mode: replaces the text ("Pay with DOGE"; the pill shows "Pay 20 DOGE" when `amount` is set; on the plaques it replaces "Accepted here"). |
 | `button-block` | off | Button mode: the button fills the width of its container. |
 | `wallet-url` | `https://dogejs.com/wallet/app/` | Where "Pay with DogeJS Wallet" opens the wallet (0.7.0). Relative URLs resolve against the page. Read when the button is pressed; changing it does not restart the card. |
+| `fiat` | none | Button mode and card: a short text under the DOGE amount, for example `about $3.10`. Display only, shown exactly as given (plain text, 40 characters at most). The component never fetches a rate and never uses this text for the payment. |
+| `mark` | built in | An image URL (`https:`, `data:` or relative) used instead of the built-in coin in the button, the window title, the wallet button and the `qr-mark` centre. `none` removes the mark everywhere. A mark that fails to load falls back to the built-in one. |
+| `disabled` | off | Button mode: the button is shown disabled (for example while your own page is still creating the order). |
 | `since` | time the element started watching | Unix timestamp (seconds); confirmed transactions mined before it are ignored. See "Semantics" below. |
 
 The generated URI is `dogecoin:<address>?amount=..&label=..&message=..` (empty parameters omitted).
@@ -311,6 +314,44 @@ Automatic dark mode uses `light-dark()`, so it follows the element's `color-sche
 page, or `theme="dark"` on the element). Browsers without `light-dark()` get the light palette. If you set `--doge-pay-bg`
 or `--doge-pay-ink`, set both.
 
+## Hosting, theming and the mark (0.9.0)
+
+**No layout jump while the script loads.** Until `pay.js` runs, `<doge-pay>` is an empty inline element. Reserve the button's space with this CSS (adjust the size to your `button-size`; md is shown):
+
+```css
+doge-pay:not(:defined) {
+  display: inline-block; min-width: 13rem; min-height: 3rem; border-radius: 12px; vertical-align: middle;
+  background: linear-gradient(90deg, #f1ead7, #f8f3e6, #f1ead7); background-size: 200% 100%;
+  animation: doge-skel 1.2s linear infinite;
+}
+@keyframes doge-skel { to { background-position: -200% 0 } }
+@media (prefers-reduced-motion: reduce) { doge-pay:not(:defined) { animation: none } }
+```
+(sm: `min-height: 2.5rem; min-width: 11.25rem`; lg: `min-height: 3.75rem; min-width: 16rem`; `button-block`: `display: block`.)
+
+**Phones.** In button mode the window is a bottom sheet below 30rem (480px): full width, safe-area padding, a grab handle; drag the top of the sheet down to close it (touch and pen; the close button, Escape and a tap outside always work). The page behind does not scroll. On computers it is a centred window.
+
+**Paid.** The green check animates once (reduced motion: no animation), the line "You can close this window." appears in a button-mode window and the keyboard focus moves to Done.
+
+**Countdown.** With `expires` set (and less than a day away) a quiet "Time left 4:59" line shows under the status while the request can still be paid; the last minute turns amber. Without `expires` there is no timer.
+
+**Messages.** A free public service that has used up its request budget shows "The free service is busy. Trying again in a moment..." instead of "Can't reach the server."
+
+**Print.** The button and its window are hidden when the page is printed. A card on the page (no `mode="button"`) prints as shown.
+
+**Themes.** Set the properties on the element or any ancestor. Three ready-made themes (copy one):
+
+```css
+/* Dogecoin gold (the default look, shown for reference) */
+doge-pay { --doge-pay-accent:#FDC606; --doge-pay-ink:#2F220C; --doge-pay-radius:16px; }
+/* Midnight: a dark page */
+doge-pay.midnight { color-scheme:dark; --doge-pay-bg:#10131c; --doge-pay-ink:#eef1f8; --doge-pay-muted:#9aa4bd; --doge-pay-border:#262c3b; --doge-pay-accent:#FDC606; --doge-pay-on-accent:#2F220C; --doge-pay-radius:18px; }
+/* Mono: black and white, square corners */
+doge-pay.mono { --doge-pay-bg:#fff; --doge-pay-ink:#111; --doge-pay-muted:#555; --doge-pay-border:#ddd; --doge-pay-accent:#111; --doge-pay-on-accent:#fff; --doge-pay-radius:4px; }
+```
+
+**The mark (coin) artwork.** The buttons, the window title and the QR centre use ONE image, read at build time from `pay-button/assets/mark.png` (the sign-in component and the standalone SVGs in `site/buttons/` use the same file). Format: a square PNG (or `mark.svg` with a `viewBox`; WebP also works), 192 x 192 px or larger (at least 96), transparent background is fine, under 40 KB; it is shown from 20 to 80 px. To swap it, replace the file and run `sh pay-button/scripts/rebuild.sh` (builds both components, runs both test suites, copies `pay.js`/`signin.js` to the site and rewrites the mark inside the button SVGs). The QR centre mark always sits on its own white tile that covers about 4% of the area at error correction H, and the tests decode codes with noise, stripes and solid black inside the tile, so any artwork scans; set `mark="none"` or drop `qr-mark` to have no centre mark at all. Integrators can override per element with the `mark` attribute (no rebuild).
+
 ## Network safety
 
 When `api` is set, the card first asks the source which network it serves (`getNetwork()`; for the built-in client that is
@@ -341,7 +382,7 @@ Open `demo/index.html` after building. Its address is a placeholder that must no
 
 ## Status
 
-Version 0.8.0, not published to npm. Not audited. Tested with jsdom and in a headless browser. Payment detection has only been run against mocks, never against a
+Version 0.9.0, not published to npm. Not audited. Tested with jsdom and in a headless browser. Payment detection has only been run against mocks, never against a
 real Esplora or electrs-doge server, and nothing has been run against the real Dogecoin network. Client-side detection is a convenience for showing status: verify
 payments on your own server against your own node.
 
