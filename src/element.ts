@@ -154,6 +154,8 @@ button:focus-visible,a.btn:focus-visible{outline:2px solid var(--_ink);outline-o
 .timer{margin:0;font-size:.8125rem;color:var(--_muted);font-variant-numeric:tabular-nums}.timer.soon{color:var(--_warn);font-weight:600}
 [data-state=confirmed] .status{color:var(--_ok);font-weight:600}
 [data-offline=true] .status{color:var(--_warn)}
+/* waiting: a small amber dot before the line, like the Shop's customer screen (visual only) */
+[data-state=waiting]:not([data-offline=true]) .status::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#E0A400;margin-inline-end:.5rem;vertical-align:.06em;animation:pulse 1.6s ease-in-out infinite}
 .checked{margin:0;font-size:.75rem;color:var(--_muted);opacity:.85;font-variant-numeric:tabular-nums}
 .error{margin:0;padding:.75rem 1rem;border:1px solid var(--_line);border-radius:12px;color:var(--_ink);background:var(--_soft);font-size:.875rem;text-align:start}
 @supports (color:color-mix(in srgb,red,blue)){

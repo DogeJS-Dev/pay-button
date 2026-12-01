@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2 (2026-11-30)
+
+- A small amber dot before "Waiting for payment" (still under reduced motion: no pulse). CSS only; no change to attributes, events, payment URIs or detection. 1 test (209 in all).
+
 ## 0.9.1 (2026-11-30)
 
 - Build: the coin mark script is imported from this package, so a fresh clone builds on its own.
