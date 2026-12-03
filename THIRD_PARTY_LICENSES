@@ -58,7 +58,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ----
-3. @dogejs/backends 0.3.0 (the DogeJS backends repository)
+3. @dogejs/backends 0.4.0 (the DogeJS backends repository)
    License: MIT. No runtime dependencies of its own. The light Esplora client and watchAddress are bundled; the full
    EsploraBackend is bundled only in dist/index.mjs.
 
